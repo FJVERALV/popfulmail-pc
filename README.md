@@ -6,6 +6,7 @@ El clásico de Mega CD, ahora como programa de Windows: en panorámico, en espa�
 
 Por Fveralv.
 
+
 > **El juego no viene incluido.** Necesitas tu propia copia del disco. El programa la lee mientras juegas y no la modifica.
 
 ## Descargar
