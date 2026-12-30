@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popful Mail para PC, en español, por Fveralv</title>
+<meta name="description" content="Popful Mail de Mega CD convertido en un programa de Windows: panorámico, en español de España y compatible con los discos americano y japonés.">
+<link rel="icon" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Jersey+20&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cielo:#2450c4; --navy:#24244e; --navy2:#181838; --borde:#f47c4c; --borde2:#6b1712;
+    --oro:#ffd23f; --oro2:#b87a12; --rojo:#8f0a14; --rojo2:#5c0410; --azul:#7b86ff;
+    --texto:#f6f4ff; --texto2:#c3c4ea;
+    --pixel:"Jersey 20",system-ui,sans-serif; --cuerpo:Rubik,system-ui,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{background:#10204e;scroll-behavior:smooth;scroll-padding-top:20px}
+  body{margin:0;color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.6;overflow-x:hidden;padding-bottom:74px}
+  #fondo{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none}
+  main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:34px 20px 90px}
+  a{color:var(--oro)}
+  :focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+  h1,h2,h3,figure{margin:0}
+  p{margin:.55em 0}
+  .dim{color:var(--texto2)}
+
+  /* Cabecera */
+  header{text-align:center;padding-top:14px}
+  .sombra{text-shadow:0 2px 0 #0b1436,2px 0 0 #0b1436,-2px 0 0 #0b1436,0 -2px 0 #0b1436,0 4px 0 #0b1436}
+  .plataforma{font-size:19px;font-weight:700}
+  .rotulo{margin:10px 0 0;font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(46px,11.6vw,124px);line-height:.98;color:#fff2b8;transform:rotate(-3deg);
+    text-shadow:0 1px 0 #ffcf3a,0 2px 0 #f0ae22,0 3px 0 #d98f16,0 4px 0 #c8181f,0 6px 0 #a50f18,0 8px 0 #7d0911,0 10px 0 #58050c,0 14px 0 rgba(8,12,44,.55)}
+  .lema{display:inline-block;margin-top:34px;padding:7px 22px;font-family:var(--pixel);font-weight:400;font-size:29px;line-height:1.25;color:#fff;background:var(--rojo);border:3px solid var(--oro);box-shadow:0 0 0 3px var(--rojo2),0 8px 0 3px rgba(8,12,44,.4)}
+  header p{font-weight:500}
+
+  /* La ventana de diálogo del juego */
+  .box,.foto{position:relative;margin:6px;border:4px solid var(--borde);box-shadow:0 0 0 3px var(--borde2),0 10px 0 3px rgba(8,12,44,.35)}
+  .box{padding:22px 26px;background:var(--navy)}
+  .box+.box{margin-top:22px}
+  .box.aviso{background:var(--rojo2);border-color:var(--oro)}
+  .box.sigue::after{content:"";position:absolute;right:14px;bottom:12px;border:8px solid transparent;border-top-color:var(--azul);border-bottom:0;animation:sube 1s steps(2) infinite}
+  @keyframes sube{50%{transform:translateY(4px)}}
+  h2{margin:66px 6px 20px;font-family:var(--pixel);font-size:44px;font-weight:400;line-height:1.15}
+  h3{font-family:var(--pixel);font-size:28px;font-weight:400;color:var(--oro);margin-top:6px}
+
+  .fotos{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin:34px 0 0;text-align:left}
+  .foto{background:var(--navy);overflow:hidden}
+  .foto img{display:block;width:100%;height:auto}
+  .foto figcaption{padding:9px 14px;font-size:15px;color:var(--texto2);background:var(--navy)}
+
+  /* Barra de vida */
+  .vida{height:26px;margin:14px 0 8px;padding:3px;background:#000;border:3px solid var(--oro);box-shadow:0 0 0 2px var(--rojo2)}
+  .vida i{display:block;width:0;height:100%;background:linear-gradient(180deg,#fff27a 0 35%,#ffd400 35% 75%,#e0a800 75%);transition:width 1.4s steps(24)}
+  .pct{font-family:var(--pixel);font-size:42px;line-height:1.1;font-weight:400;color:var(--azul)}
+
+  .tabla{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:2px solid rgba(123,134,255,.22)}
+  th{font-family:var(--pixel);font-size:24px;font-weight:400;color:var(--oro)}
+  td:first-child{font-weight:500}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;padding:1px 11px;font-size:14px;font-weight:700;white-space:nowrap;color:#10204e;background:#7fe08a}
+  .pill.wip{background:var(--oro)}
+
+  /* Panorámico y filtros */
+  .botones{display:flex;flex-wrap:wrap;gap:10px;margin:18px 6px 0}
+  .botones button{font:500 16px/1.2 var(--cuerpo);color:var(--texto);background:var(--navy);border:3px solid #5a5fae;padding:9px 14px;cursor:pointer}
+  .botones button:hover{border-color:var(--texto)}
+  .botones button[aria-pressed=true]{background:var(--oro);border-color:#fff2b8;color:#2a1600;font-weight:700}
+  .ancho::before,.ancho::after{content:"";position:absolute;top:0;bottom:0;z-index:1;width:12.5%;background:#000;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+  .ancho::before{left:0;transform:translateX(-101%)} .ancho::after{right:0;transform:translateX(101%)}
+  .ancho.cuatro::before,.ancho.cuatro::after{transform:none}
+  #filtro{aspect-ratio:900/506}
+  .explica{margin:16px 6px 0;padding:10px 16px;background:var(--navy);text-shadow:none!important}
+
+  .btn{display:inline-block;margin:6px 12px 6px 0;padding:12px 24px;font-family:var(--pixel);font-size:28px;line-height:1.2;font-weight:400;text-decoration:none;color:#2a1600;background:var(--oro);border:3px solid #fff2b8;box-shadow:0 0 0 3px var(--rojo2),0 6px 0 3px var(--rojo2)}
+  .btn:active{transform:translateY(5px);box-shadow:0 0 0 3px var(--rojo2),0 1px 0 3px var(--rojo2)}
+  .btn.off{filter:grayscale(1);opacity:.6;pointer-events:none}
+  .kofi{margin-top:20px;padding-top:14px;border-top:2px solid rgba(123,134,255,.3)}
+  ol.pasos{counter-reset:s;list-style:none;padding:0;margin:0}
+  ol.pasos li{counter-increment:s;position:relative;padding:0 0 16px 54px}
+  ol.pasos li::before{content:counter(s);position:absolute;left:0;top:-2px;width:36px;height:36px;display:grid;place-items:center;font-family:var(--pixel);font-size:28px;line-height:1;font-weight:400;color:var(--oro);background:var(--rojo);border:3px solid var(--oro2)}
+  code,kbd{font-family:Consolas,ui-monospace,monospace;font-size:.9em;color:#ffe48a;background:var(--navy2);padding:2px 6px;overflow-wrap:anywhere}
+  kbd{border:2px solid #5a5fae}
+  ul.notas{margin:0;padding-left:1.2em}
+  ul.notas li{margin:.5em 0}
+  footer{margin-top:70px;text-align:center;font-size:15px;font-weight:500}
+
+  /* El marcador del juego hace de barra de navegación */
+  #marcador{position:fixed;left:0;right:0;bottom:0;z-index:5;height:62px;background:linear-gradient(180deg,var(--oro) 0 3px,var(--rojo) 3px 9px,var(--oro) 9px 11px,var(--rojo) 11px calc(100% - 6px),var(--oro) calc(100% - 6px) calc(100% - 4px),var(--rojo2) 0)}
+  #marcador div.fila{max-width:1000px;height:100%;margin:0 auto;padding:9px 20px 5px;display:flex;align-items:center;gap:22px;font-family:var(--pixel);font-size:23px;line-height:1;font-weight:400}
+  .hueco{display:flex;align-items:center;gap:12px;height:36px;padding:0 14px;background:#12000a;border:2px solid var(--oro)}
+  .hueco b{color:#fff;font-weight:400} .hueco span{color:#a9b1ff;font-size:23px;white-space:nowrap}
+  .hueco i{display:block;width:150px;height:13px;background:#3a0a12}
+  .hueco i::after{content:"";display:block;height:100%;width:calc(var(--leido,0)*100%);background:linear-gradient(180deg,#fff27a 0 35%,#ffd400 35% 75%,#e0a800 75%)}
+  #marcador a{margin-left:auto;color:#2a1600;background:var(--oro);padding:6px 16px;font-size:25px;text-decoration:none;border:2px solid #fff2b8}
+
+  @media (max-width:680px){
+    body{font-size:16px} main{padding:20px 12px 70px}
+    .fotos{grid-template-columns:1fr;gap:18px} .box{padding:18px 16px} h2{font-size:36px;margin-top:52px}
+    .botones button{padding:10px 12px}
+    #marcador .donde{display:none} .hueco i{width:90px} #marcador div.fila{padding-inline:12px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vida i,.ancho::before,.ancho::after{transition:none}.box.sigue::after{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<main>
+  <header id="inicio" data-sitio="Inicio">
+    <div class="plataforma sombra">Mega CD, 1994. Ahora también en tu PC</div>
+    <h1 class="rotulo">Popful Mail</h1>
+    <div class="lema">En español y para Windows</div>
+    <p class="sombra" style="margin-top:22px">Conversión a PC y traducción por Fveralv.</p>
+    <div class="fotos">
+      <figure class="foto"><img src="img/bosque.webp" width="1280" height="720" alt="Mail corre por el bosque en formato panorámico"><figcaption>Panorámico de verdad: el juego dibuja más escenario por los lados.</figcaption></figure>
+      <figure class="foto"><img src="img/dialogo.webp" width="1280" height="720" alt="Un guardia pingüino da el alto a Mail, en español"><figcaption>Todo en español de España, con tildes y eñes.</figcaption></figure>
+      <figure class="foto"><img src="img/jefe.webp" width="1280" height="720" alt="Mail contra un esqueleto a caballo"><figcaption>Los 17 jefes se pueden repetir en la página de duelos.</figcaption></figure>
+      <figure class="foto"><img src="img/video.webp" width="1280" height="720" alt="Vídeo de la introducción con subtítulos"><figcaption>Los vídeos, con sus voces y subtitulados.</figcaption></figure>
+    </div>
+  </header>
+
+  <h2 id="estado" class="sombra" data-sitio="Estado">Cómo va</h2>
+  <div class="box aviso">
+    <p><b>Versión beta.</b> El juego está completo y traducido, y cada fase, sala y jefe se ha probado con los dos discos. Falta la prueba más larga: jugarlo entero, a mano, de principio a fin. Si algo falla, abre una <i>issue</i> con una captura y dónde estabas.</p>
+  </div>
+  <div class="box">
+    <b>Progreso del proyecto</b>
+    <div class="vida" aria-hidden="true"><i id="bar"></i></div>
+    <span class="pct" id="pct">0%</span> <span class="dim">&nbsp;faltan las partidas completas de prueba</span>
+  </div>
+  <div class="box tabla">
+    <table>
+      <thead><tr><th>Parte</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>El juego con el disco americano: 22 fases, 176 salas y 17 jefes</td><td><span class="pill">Funciona</span></td></tr>
+        <tr><td>El juego con el disco japonés: 22 fases, 176 salas y 17 jefes</td><td><span class="pill">Funciona</span></td></tr>
+        <tr><td>Diálogos, menús, tiendas, inventario y rótulos</td><td><span class="pill">Traducido</span></td></tr>
+        <tr><td>Modo HD-2D, Randomlocke y 41 personajes jugables</td><td><span class="pill">Funciona</span></td></tr>
+        <tr><td>Cooperativo para dos, zoom y mods</td><td><span class="pill">Funciona</span></td></tr>
+        <tr><td>Parche en español para la Mega CD</td><td><span class="pill">Funciona</span></td></tr>
+        <tr><td>Subtítulos de los vídeos, con la voz inglesa y con la japonesa</td><td><span class="pill">Traducido</span></td></tr>
+        <tr><td>Partidas completas a mano</td><td><span class="pill wip">En curso</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="ancho" class="sombra" data-sitio="Panorámico">Más bosque por los lados</h2>
+  <figure class="foto ancho" id="wide"><img src="img/bosque.webp" width="1280" height="720" alt="La misma escena del bosque en 4:3 o en panorámico"></figure>
+  <div class="botones" role="group" aria-label="Forma de la imagen">
+    <button type="button" data-w="1" aria-pressed="false">Como en 1994, en 4:3</button>
+    <button type="button" data-w="0" aria-pressed="true">Panorámico, en 16:9</button>
+  </div>
+  <p class="explica">No se estira la imagen ni se recorta: el motor dibuja lo que antes quedaba fuera, con sus enemigos. Donde el mapa se acaba, sigue el terreno. También en 21:9 y 32:9.</p>
+  <figure class="foto" style="margin-top:26px"><img src="img/tienda.webp" width="1680" height="720" loading="lazy" alt="Una tienda del juego a todo el ancho en 21:9"><figcaption>Las tiendas, el menú de objetos, el mapa del mundo y el título también llenan la pantalla. Aquí, en 21:9.</figcaption></figure>
+
+  <h2 id="zoom" class="sombra" data-sitio="Zoom">Aléjate y mira qué viene</h2>
+  <figure class="foto"><img id="zo" src="img/zoom_3.webp" width="1280" height="720" loading="lazy" alt="La misma escena más cerca o más lejos"></figure>
+  <div class="botones" id="listazo" role="group" aria-label="Zoom"></div>
+  <p class="explica">Al alejar la vista, el juego carga más mapa por los cuatro lados y los enemigos que hay allí ya se mueven. Se cambia mientras juegas con <kbd>Re Pág</kbd> y <kbd>Av Pág</kbd>, y se acerca sola cuando hay un texto que leer.</p>
+
+  <h2 id="cooperativo" class="sombra" data-sitio="Cooperativo">Para dos</h2>
+  <figure class="foto"><img id="co" src="img/coop_a.webp" width="1280" height="720" loading="lazy" alt="Dos jugadores recorren juntos una fase"></figure>
+  <div class="botones" id="listaco" role="group" aria-label="Fase del cooperativo"></div>
+  <div class="box" style="margin-top:22px">
+    <p>El segundo jugador lleva a Mail, a Tatt o a Gaw con otros colores, para que no os confundáis. Corre, salta, trepa y pelea con su propio mando o con su parte del teclado. Si estás solo, lo puede llevar el ordenador.</p>
+    <p>Si os separáis, la vista se aleja lo justo para que quepáis los dos.</p>
+    <p class="dim">Las puertas, los cofres, las tiendas y las conversaciones son del primer jugador. Es un mod aparte: borra su carpeta y desaparece.</p>
+  </div>
+
+  <h2 id="hd2d" class="sombra" data-sitio="HD-2D">Cada fase, una maqueta</h2>
+  <figure class="foto"><img id="hd" src="img/hd_bosque_si.webp" width="1280" height="720" alt="Una fase del juego en el modo HD-2D o en plano"></figure>
+  <div class="botones" role="group" aria-label="Modo de imagen">
+    <button type="button" data-hd="si" aria-pressed="true">Con HD-2D</button>
+    <button type="button" data-hd="no" aria-pressed="false">Plano, como el original</button>
+  </div>
+  <div class="botones" id="listahd" role="group" aria-label="Fase"></div>
+  <p class="explica">El suelo y los muros tienen grosor, el fondo queda lejos y desenfocado, y hay luces, sombras y reflejos. Los dibujos son los de siempre. Se quita y se pone con <kbd>F4</kbd>.</p>
+
+  <h2 id="personajes" class="sombra" data-sitio="Personajes">Ponte en su piel</h2>
+  <figure class="foto"><img id="pj" src="img/pj_robot.webp" width="960" height="540" loading="lazy" alt="El personaje elegido en el lugar de Mail"></figure>
+  <div class="botones" id="listapj" role="group" aria-label="Personaje"></div>
+  <p class="explica" id="quepj" aria-live="polite"></p>
+
+  <h2 id="randomlocke" class="sombra" data-sitio="Randomlocke">Ninguna partida igual</h2>
+  <figure class="foto"><img id="az" src="img/azar_a.webp" width="960" height="540" loading="lazy" alt="La primera sala del bosque con otros enemigos"></figure>
+  <div class="botones" id="listaaz" role="group" aria-label="Reparto"></div>
+  <div class="box" style="margin-top:22px">
+    <p>El Randomlocke vuelve a repartir el juego. Puedes cambiarlo todo o solo lo que elijas: qué enemigos salen, dónde están, su fuerza y su color, lo que sueltan, los cofres, las tiendas, los precios, el arma del principio y la música.</p>
+    <p>Cada reparto sale de una semilla. Pásasela a un amigo y jugaréis los dos a lo mismo. Si quieres más tensión, haz que quien caiga no vuelva en toda la partida.</p>
+    <p class="dim">Las llaves y todo lo que hace falta para avanzar se quedan en su sitio.</p>
+  </div>
+
+  <h2 id="mods" class="sombra" data-sitio="Mods">El mismo bosque, otra hora</h2>
+  <figure class="foto"><img id="mo" src="img/mod_alba.webp" width="1280" height="720" loading="lazy" alt="Una fase con otra luz y hojas en el aire"></figure>
+  <div class="botones" id="listamo" role="group" aria-label="Ambiente"></div>
+  <p class="explica">Las fases al aire libre pueden seguir la hora de tu reloj, con hojas, nieve, ascuas o polvo según el sitio. Cada mod tiene su interruptor.</p>
+  <div class="box tabla" style="margin-top:22px">
+    <table>
+      <tbody>
+        <tr><td>Comparar en las tiendas</td><td>Antes de pagar ves cuánto cambia tu ataque o tu defensa.</td></tr>
+        <tr><td>Cambio rápido</td><td>Otra arma o el siguiente compañero con un botón, sin abrir el menú.</td></tr>
+        <tr><td>Diálogos rápidos</td><td>Mantén atacar y el texto va tres o seis veces más deprisa.</td></tr>
+        <tr><td>Correr</td><td>Toca dos veces hacia un lado y mantén. Hasta el doble de rápido, y saltas más lejos.</td></tr>
+        <tr><td>Imagen HDR</td><td>En una pantalla HDR, el fuego y la magia brillan más que el blanco, y los filtros de tubo recuperan su luz.</td></tr>
+        <tr><td>Doble salto y gravedad</td><td>Saltos más altos, hasta los de la Luna.</td></tr>
+        <tr><td>Enemigos furiosos</td><td>Pegan más fuerte cuando les queda poca vida.</td></tr>
+        <tr><td>Racha y contra el reloj</td><td>Oro extra si nadie te toca, o una cuenta atrás en cada fase.</td></tr>
+        <tr><td>Vida al vencer</td><td>Cada enemigo que cae te devuelve un poco.</td></tr>
+        <tr><td>Impacto</td><td>Chispas y sacudida en cada golpe.</td></tr>
+        <tr><td>Perfiles</td><td>Guarda todos tus ajustes con un nombre y vuelve a ellos cuando quieras.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="filtros" class="sombra" data-sitio="Filtros">Elige tu televisor</h2>
+  <figure class="foto"><img id="filtro" src="img/filtro01.webp" width="900" height="506" alt="La misma escena con el filtro elegido"></figure>
+  <div class="botones" id="lista" role="group" aria-label="Filtro"></div>
+  <p class="explica" id="que" aria-live="polite"></p>
+
+  <h2 id="extras" class="sombra" data-sitio="Qué trae">Qué trae</h2>
+  <div class="box tabla">
+    <table>
+      <tbody>
+        <tr><td>Los tres desde el principio</td><td>Si quieres, Mail, Tatt y Gaw van juntos desde la primera fase, sin esperar a que se unan.</td></tr>
+        <tr><td>Sin parpadeos</td><td>Los personajes no desaparecen cuando se juntan muchos, y el movimiento es suave en pantallas de más de 60 Hz.</td></tr>
+        <tr><td>Teclado y mandos</td><td>Los de Xbox, PlayStation y Switch funcionan al enchufarlos, y el programa entero se maneja con ellos. Todo se puede cambiar.</td></tr>
+        <tr><td>Guardar donde quieras</td><td>12 ranuras con foto, autoguardado, rebobinado, avance rápido y cámara lenta.</td></tr>
+        <tr><td>Mapa</td><td>Mapa de cada zona, que se descubre al explorar.</td></tr>
+        <tr><td>Trucos y dificultad</td><td>Vida, armas, oro, saltos e ir a cualquier fase. También al revés: que un solo golpe acabe contigo.</td></tr>
+        <tr><td>Duelos</td><td>Los 17 jefes, sueltos o todos seguidos, con récord de tiempo.</td></tr>
+        <tr><td>Guía y logros</td><td>Una ficha de cada enemigo que venzas, estadísticas y logros.</td></tr>
+        <tr><td>Vídeos, música y diálogos</td><td>Para volver a verlos, oírlos y leerlos sin perder la partida.</td></tr>
+        <tr><td>Modo foto y GIF</td><td>Congela la partida, acerca la cámara y quita el marcador. O graba los últimos segundos.</td></tr>
+        <tr><td>Tus dibujos y tu música</td><td>Cambia los gráficos por hojas PNG, incluso en alta resolución, y las canciones por ficheros OGG o WAV.</td></tr>
+        <tr><td>Accesibilidad</td><td>Narrador, menos destellos, sin temblores y colores adaptados al daltonismo.</td></tr>
+        <tr><td>Como en 1994</td><td>Un botón lo deja igual que el original. Otro lo devuelve a como lo tenías.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="foto" style="margin-top:26px"><img src="img/menu2.webp" width="1280" height="720" loading="lazy" alt="Página de filtros del menú del programa"><figcaption>El menú sale antes de jugar y también en plena partida, con <kbd>Esc</kbd>.</figcaption></figure>
+
+  <h2 id="discos" class="sombra" data-sitio="Dos discos">Dos discos, dos juegos</h2>
+  <div class="box tabla">
+    <p>Vale con uno de los dos. Si tienes ambos, puedes jugar a una edición con lo que quieras de la otra.</p>
+    <table>
+      <thead><tr><th></th><th>Americana</th><th>Japonesa</th></tr></thead>
+      <tbody>
+        <tr><td>Voces</td><td>En inglés</td><td>En japonés</td></tr>
+        <tr><td>Vídeos</td><td>Guion con más bromas</td><td>El guion original, traducido aparte</td></tr>
+        <tr><td>Leyenda del principio</td><td>Narrada</td><td>Escrita, con música</td></tr>
+        <tr><td>Canción final</td><td>En inglés</td><td>En japonés</td></tr>
+        <tr><td>Enemigos</td><td>Con más vida, ataque y defensa</td><td>Los de siempre</td></tr>
+        <tr><td>Tiendas</td><td>Amuletos, botas y fruta más caros</td><td>El amuleto cuesta 100 en vez de 1500</td></tr>
+        <tr><td>Pantalla de título</td><td>Con logotipo en inglés y música</td><td>Con logotipo en japonés</td></tr>
+      </tbody>
+    </table>
+    <p class="dim">Los diálogos en español son los mismos con los dos discos y siguen el guion americano.</p>
+  </div>
+
+  <h2 id="megacd" class="sombra" data-sitio="Mega CD">También en la consola</h2>
+  <div class="fotos" style="margin-top:0">
+    <figure class="foto"><img src="img/md_leyenda.webp" width="960" height="672" loading="lazy" alt="La leyenda del principio con subtítulos en español"><figcaption>La leyenda, con la voz original y subtítulos.</figcaption></figure>
+    <figure class="foto"><img src="img/md_video.webp" width="960" height="672" loading="lazy" alt="El primer vídeo con subtítulos en español"><figcaption>Los vídeos también los llevan.</figcaption></figure>
+  </div>
+  <div class="box" style="margin-top:22px">
+    <p>El programa pasa la traducción a tu disco americano. En la página Mega CD del menú eliges si quieres un parche <code>.ppf</code> de medio mega o el disco entero ya en español.</p>
+    <p class="dim">Tu disco no se toca. Probado con la BIOS original en el emulador Genesis Plus GX; falta probarlo en una consola de verdad.</p>
+  </div>
+
+  <h2 id="descarga" class="sombra" data-sitio="Descarga">Descarga</h2>
+  <div class="box">
+    <a class="btn off" id="dl" href="#">Próximamente</a>
+    <p class="dim">Para Windows 10 u 11 de 64 bits, con una gráfica compatible con Vulkan 1.3. <b>El juego no viene incluido:</b> necesitas tu propia copia del disco.</p>
+    <table>
+      <tr><td>Versión</td><td>1.4-beta</td></tr>
+      <tr><td>SHA-256</td><td><code>f7055e5646ef1a50a94b98b9e2a5fccfc24d5182350bbc9aeec8bdff1128b335</code></td></tr>
+    </table>
+    <div class="kofi">
+      <p class="dim">¿Te gusta lo que hago? Si crees que mi trabajo merece la pena, puedes apoyarme invitándome a un café. ¡Cualquier aporte me ayuda a seguir creando! ☕</p>
+      <script src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script><script>if(window.kofiwidget2){kofiwidget2.init('Support me on Ko-fi','#8f0a14','S6P527KUBF');kofiwidget2.draw();}</script>
+    </div>
+  </div>
+
+  <h2 id="empezar" class="sombra" data-sitio="Cómo empezar">Cómo empezar</h2>
+  <div class="box">
+    <ol class="pasos">
+      <li>Descomprime el <code>.zip</code> en una carpeta tuya, por ejemplo en Documentos.</li>
+      <li>Pon tu disco de <b>Popful Mail</b>, americano o japonés, en una carpeta llamada <code>juego</code> al lado del programa: el fichero <code>.cue</code> con todos sus <code>.bin</code>.</li>
+      <li>Abre <code>PopfulMail.exe</code>, ajusta lo que quieras y pulsa <b>Jugar</b>. No hace falta la BIOS.</li>
+      <li>¿Tienes el otro disco? Copia también su <code>.cue</code> y sus <code>.bin</code>, y elige en la página Juego qué coges de cada uno.</li>
+    </ol>
+    <table>
+      <thead><tr><th>En el juego</th><th>Teclado</th><th>Mando</th></tr></thead>
+      <tbody>
+        <tr><td>Moverse</td><td>Flechas</td><td>Cruceta o palanca</td></tr>
+        <tr><td>Atacar y aceptar</td><td><kbd>X</kbd></td><td>X o cuadrado</td></tr>
+        <tr><td>Saltar y cancelar</td><td><kbd>Z</kbd></td><td>A o equis</td></tr>
+        <tr><td>Menú del juego</td><td><kbd>C</kbd></td><td>Y o triángulo</td></tr>
+        <tr><td>Cambiar de arma y de personaje</td><td><kbd>D</kbd> y <kbd>R</kbd></td><td>R1 y L1</td></tr>
+        <tr><td>Correr (mod)</td><td>Dos toques hacia un lado, o <kbd>Ctrl</kbd></td><td>Dos toques hacia un lado, o el botón que elijas</td></tr>
+        <tr><td>Acercar y alejar la vista</td><td><kbd>Re Pág</kbd> <kbd>Av Pág</kbd></td><td>Select con arriba o abajo</td></tr>
+        <tr><td>Segundo jugador</td><td><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>, <kbd>B</kbd> ataca, <kbd>N</kbd> salta, <kbd>V</kbd> dispara</td><td>El segundo mando</td></tr>
+        <tr><td>Guardar y cargar un estado</td><td><kbd>F5</kbd> y <kbd>F8</kbd></td><td>Select con R1 o L1</td></tr>
+        <tr><td>En menús y tiendas: aceptar y volver</td><td><kbd>X</kbd> y <kbd>Z</kbd></td><td>A y B (equis y círculo)</td></tr>
+        <tr><td>Menú del programa</td><td><kbd>Esc</kbd></td><td>Select</td></tr>
+        <tr><td>Volver a la lista del menú</td><td><kbd>←</kbd> o <kbd>Tab</kbd></td><td>Izquierda</td></tr>
+        <tr><td>Saltar de grupo en el menú</td><td><kbd>Ctrl</kbd> + <kbd>Re Pág</kbd> o <kbd>Av Pág</kbd></td><td>L2 y R2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="notas" class="sombra" data-sitio="Notas">Notas</h2>
+  <div class="box sigue">
+    <ul class="notas">
+      <li>El programa lee el juego de tu disco mientras juegas. Sin él no hace nada, y tu copia no se modifica.</li>
+      <li>La descarga no lleva nada del disco. La traducción va en ficheros de texto que puedes retocar.</li>
+      <li>Los nombres siguen la edición americana: Mail, Tatt, Gaw, Muttonhead.</li>
+      <li>Las partidas guardadas y los estados se quedan en la carpeta <code>partidas</code>, al lado del programa.</li>
+      <li>Si Windows avisa de que no reconoce el programa, es porque no va firmado. Comprueba el SHA-256 y decide tú.</li>
+      <li>¿Un texto cortado o un símbolo raro? Abre una incidencia con la fase, la sala y la frase.</li>
+    </ul>
+  </div>
+
+  <footer class="sombra">
+    Proyecto de aficionado por Fveralv, sin relación con los autores del juego.<br>
+    Popful Mail es de Nihon Falcom, Sega y Working Designs. Aquí no se distribuye ninguna copia.
+  </footer>
+</main>
+
+<nav id="marcador" aria-label="Marcador">
+  <div class="fila">
+    <div class="hueco" aria-hidden="true"><b>Mail</b><i></i></div>
+    <div class="hueco donde"><b>Sala</b><span id="sala">Inicio</span></div>
+    <a href="#descarga">Descargar</a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  // ===== Editar aquí al avanzar =====
+  var PROGRESS = 95;                  // progreso estimado del proyecto (%)
+  var DOWNLOAD = "release/PopfulMail-1.4-beta-windows.zip";             // fichero que se descarga, dentro de esta carpeta
+  // ==================================
+  var $ = function(i){ return document.getElementById(i); }, quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if(DOWNLOAD && DOWNLOAD.charAt(0) !== "%"){ $("dl").href = DOWNLOAD; $("dl").classList.remove("off"); $("dl").textContent = "Descargar para Windows"; }
+
+  setTimeout(function(){
+    $("bar").style.width = PROGRESS + "%"; if(quieto){ $("pct").textContent = PROGRESS + "%"; return; }
+    var v = 0, t = setInterval(function(){ $("pct").textContent = ++v + "%"; if(v >= PROGRESS) clearInterval(t); }, 14);
+  }, 400);
+
+  // Panorámico
+  var formas = document.querySelectorAll("[data-w]");
+  formas.forEach(function(b){ b.onclick = function(){ $("wide").classList.toggle("cuatro", b.dataset.w === "1"); formas.forEach(function(o){ o.setAttribute("aria-pressed", o === b); }); }; });
+
+  // Filtros: imagen, nombre y qué hace
+  var F = [
+    ["01", "Píxel nítido", "Cada píxel, un cuadrado limpio."],
+    ["14", "Líneas de barrido", "Las rayas oscuras entre línea y línea de una tele de tubo, más finas donde la imagen brilla."],
+    ["05", "Sony Trinitron", "Tiras verticales de color, los dos hilos de sujeción y un cristal casi plano a lo alto."],
+    ["16", "Sony PVM", "El monitor de estudio: líneas marcadas y color muy limpio."],
+    ["07", "Recreativa", "Trama de puntos, brillo y cristal curvado."],
+    ["18", "CRT-Royale", "Imitación propia del filtro más completo de los emuladores."],
+    ["54", "CRT-Guest-Advanced", "Imitación propia de uno de los filtros más recomendados para emuladores."],
+    ["55", "Televisor con marco", "La imagen dentro de un televisor, y su luz en el borde."],
+    ["24", "S-Vídeo", "El color por su propio cable: nítido, con el tramado un poco fundido."],
+    ["27", "Cinta VHS", "Color corrido, ruido y la banda que tiembla abajo."],
+    ["30", "hq4x", "Mira los ocho píxeles vecinos y redibuja los bordes en curva."],
+    ["34", "xBRZ", "Redibuja las diagonales y respeta los detalles pequeños."],
+    ["38", "hq4x en un Trinitron", "Los dos a la vez: bordes redondeados y tiras de color."],
+    ["41", "Monitor ámbar", "Fósforo naranja de los ordenadores de los ochenta."],
+    ["43", "Game Boy Advance", "Colores apagados y la rejilla de su pantalla."],
+    ["49", "Acuarela", "El escenario, pintado con agua sobre papel. Los personajes y los textos se siguen viendo bien."],
+    ["56", "Óleo", "Pinceladas que siguen las formas, con su relieve."],
+    ["57", "Lápices de colores", "Rayas cruzadas sobre papel y el contorno repasado."],
+    ["58", "Boceto a lápiz", "Solo grafito y papel."],
+    ["59", "Game Boy Color", "Colores lavados y la rejilla de su pantalla."],
+    ["61", "Virtual Boy", "Cuatro tonos de rojo."]
+  ];
+  function elige(lista, op, al){      // una fila de botones: uno pulsado cada vez
+    op.forEach(function(f, k){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = f[1]; b.setAttribute("aria-pressed", k === 0);
+      b.onclick = function(){ al(f); [].forEach.call(lista.children, function(o){ o.setAttribute("aria-pressed", o === b); }); };
+      lista.appendChild(b);
+    });
+    al(op[0]);
+  }
+  elige($("lista"), F, function(f){ $("filtro").src = "img/filtro" + f[0] + ".webp"; $("que").textContent = f[2] + " El programa trae 63 aspectos listos y cada ajuste se puede retocar."; });
+
+  // HD-2D: la fase y si se ve en plano
+  var fase = "bosque", modo = "si", modos = document.querySelectorAll("[data-hd]");
+  function hd(){ $("hd").src = "img/hd_" + fase + "_" + modo + ".webp"; }
+  elige($("listahd"), [["bosque", "Bosque Elfo"], ["barco", "Barco Pirata"], ["termas", "Termas"], ["castillo", "Gran Salón del Lío"]], function(f){ fase = f[0]; hd(); });
+  modos.forEach(function(b){ b.onclick = function(){ modo = b.dataset.hd; hd(); modos.forEach(function(o){ o.setAttribute("aria-pressed", o === b); }); }; });
+
+  // Personajes: imagen, nombre y qué sabe hacer
+  elige($("listapj"), [
+    ["robot", "Bruja en su robot", "Lanza bombas y aguanta casi el doble que Mail, aunque es algo lenta."],
+    ["capitan", "Capitán pirata", "Su látigo llega muy lejos."],
+    ["arquero", "Arquero del desierto", "Dispara flechas que cruzan toda la pantalla."],
+    ["dragon", "Dragón de hielo", "Echa su aliento helado a distancia."],
+    ["hielo", "Dama de hielo", "Sopla escarcha y salta un poco más."],
+    ["esqueleto", "Esqueleto", "Cimitarra de cerca y una embestida para abrirse paso."],
+    ["nuts", "Nuts Cracker", "Jefe de las Termas: sablazo y onda cortante."],
+    ["sven", "Sven", "Otro jefe: lanza energía y carga envuelto en un aura."],
+    ["muttonhead", "Muttonhead", "El fugitivo en persona, con su garfio y su magia para desaparecer."]
+  ], function(f){ $("pj").src = "img/pj_" + f[0] + ".webp"; $("quepj").textContent = f[2] + " Hay 41 entre enemigos, jefes y gente de la historia, para todo el juego o solo para las fases que elijas."; });
+
+  // Zoom y cooperativo
+  elige($("listazo"), [["3", "Normal"], ["0", "Más cerca, x2"], ["5", "Más mapa, x1,5"], ["7", "x2"], ["9", "Lo más lejos, x3"]], function(f){ $("zo").src = "img/zoom_" + f[0] + ".webp"; });
+  elige($("listaco"), [["a", "Dos Mail en Treesun"], ["b", "Con Tatt en el Bosque Elfo"], ["c", "Con Gaw en la Cueva del Viento"]], function(f){ $("co").src = "img/coop_" + f[0] + ".webp"; });
+
+  elige($("listamo"), [["alba", "Amanecer"], ["tarde", "Atardecer"], ["noche", "Noche"], ["nieve", "Nieve en Icycal"]], function(f){ $("mo").src = "img/mod_" + f[0] + ".webp"; });
+
+  // Randomlocke: la misma sala con tres repartos
+  elige($("listaaz"), [["a", "Semilla AAAAAA"], ["b", "Semilla BOSQUE"], ["no", "Sin Randomlocke"]], function(f){ $("az").src = "img/azar_" + f[0] + ".webp"; });
+
+  // Fondo: un bosque de píxeles propio, en capas que se mueven con la página
+  var c = $("fondo"), x = c.getContext("2d"), W, H, E = 4, capas = [], nubes = [], sem = 7;
+  function rnd(){ sem = (sem * 16807) % 2147483647; return sem / 2147483647; }
+  function lienzo(w, h){ var k = document.createElement("canvas"); k.width = w; k.height = h; return k; }
+  function monte(w, h, alto, tonos, paso){
+    var k = lienzo(w, h), g = k.getContext("2d"), f1 = Math.round(w / paso), p1 = rnd() * 6, p2 = rnd() * 6;
+    for(var i = 0; i < w; i++){
+      var t = i / w * Math.PI * 2, y = Math.round(h - alto * (.62 + .24 * Math.abs(Math.sin(t * f1 / 2 + p1)) + .14 * Math.sin(t * f1 * 2 + p2)));
+      g.fillStyle = tonos[0]; g.fillRect(i, y, 1, 3); g.fillStyle = tonos[1]; g.fillRect(i, y + 3, 1, h - y);
+      if((i & 1) === 0){ g.fillStyle = tonos[2]; for(var j = y + 12 + (i % 7); j < h; j += 6) g.fillRect(i, j, 1, 2); }
+    }
+    return k;
+  }
+  function bosque(w, h){
+    var k = lienzo(w, h), g = k.getContext("2d");
+    for(var a = 0; a < w; a += 20 + Math.floor(rnd() * 26)){
+      var al = 44 + rnd() * 46, an = 3 + Math.floor(rnd() * 3), y = h - al;
+      g.fillStyle = "#2c1a10"; g.fillRect(a, y, an, al); g.fillStyle = "#4e3018"; g.fillRect(a, y, 1, al);
+      for(var q = 0; q < 26; q++){ var r = 3 + rnd() * 6, cx = a + (rnd() - .5) * 30, cy = y + (rnd() - .5) * 20; [["#0c3a1c", 2], ["#14582a", 0], ["#25803a", -2]].forEach(function(s, n){ g.fillStyle = s[0]; g.fillRect(Math.round(cx - r + n), Math.round(cy - r / 2 + s[1]), Math.round(r * 2 - n * 2), Math.max(1, Math.round(r - n * 2))); }); }
+    }
+    g.fillStyle = "#0a2f18"; g.fillRect(0, h - 10, w, 10);
+    for(var i = 0; i < w; i++){ g.fillStyle = i % 3 ? "#14582a" : "#25803a"; var m = 2 + Math.floor(rnd() * 4); g.fillRect(i, h - 10 - m, 1, m + 1); }
+    return k;
+  }
+  function mide(){
+    W = c.width = Math.ceil(innerWidth / E); H = c.height = Math.ceil(innerHeight / E); sem = 7; var w = Math.max(W, 320);
+    capas = [[monte(w, H, H * .52, ["#6f9ae0", "#4a72c4", "#5a84d2"], 90), .02], [monte(w, H, H * .36, ["#3f8f6a", "#23604f", "#2f755a"], 70), .05], [bosque(w, H), .11]];
+    nubes = []; for(var i = 0; i < 9; i++) nubes.push([rnd() * W, rnd() * H * .42, 18 + rnd() * 40, .02 + rnd() * .05]);
+  }
+  function pinta(){
+    var s = scrollY / E, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#16358f"); g.addColorStop(.55, "#3f78dc"); g.addColorStop(1, "#8fbcf6"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    nubes.forEach(function(n){ var a = Math.round(n[0]), b = Math.round(n[1]); x.fillStyle = "#a9c8fa"; x.fillRect(a, b + 2, n[2], 3); x.fillStyle = "#e6f0ff"; x.fillRect(a + 4, b, n[2] * .7, 3); x.fillRect(a + n[2] * .3, b - 2, n[2] * .3, 2); });
+    capas.forEach(function(k){ var d = Math.round(s * k[1]) % k[0].width; x.drawImage(k[0], -d, 0); x.drawImage(k[0], k[0].width - d, 0); });
+  }
+  mide(); pinta(); addEventListener("resize", function(){ mide(); pinta(); });
+  var antes = 0; if(!quieto) requestAnimationFrame(function vuelta(t){ if(t - antes > 60){ antes = t; nubes.forEach(function(n){ n[0] += n[3]; if(n[0] > W) n[0] = -n[2]; }); pinta(); } requestAnimationFrame(vuelta); });
+
+  // El marcador: la vida es lo que llevas leído y la sala, la sección
+  var sitios = document.querySelectorAll("[data-sitio]");
+  function marca(){
+    var alto = document.documentElement.scrollHeight - innerHeight; $("marcador").style.setProperty("--leido", alto > 0 ? Math.min(1, scrollY / alto) : 1);
+    var s = "Inicio"; sitios.forEach(function(e){ if(e.getBoundingClientRect().top < innerHeight * .4) s = e.dataset.sitio; }); if($("sala").textContent !== s) $("sala").textContent = s; if(quieto) pinta();
+  }
+  addEventListener("scroll", marca, {passive:true}); marca();
+})();
+</script>
+</body>
+</html>
